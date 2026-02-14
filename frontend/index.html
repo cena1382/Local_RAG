@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم RAG فارسی</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <div class="app-container">
+        <!-- سایدبار -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    گفتگوی جدید
+                </button>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">اسناد شما</h3>
+                <div class="documents-list" id="documentsList">
+                    <!-- لیست اسناد اینجا قرار می‌گیرد -->
+                </div>
+                <button class="upload-btn" id="uploadBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    آپلود سند
+                </button>
+                <input type="file" id="fileInput" accept=".pdf,.txt,.docx,.md" multiple hidden>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <button id="themeToggle" class="theme-btn">
+                        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">متصل</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- محتوای اصلی -->
+        <main class="main-content">
+            <!-- هدر -->
+            <header class="main-header">
+                <button class="menu-toggle" id="menuToggle">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <h1 class="header-title">سیستم RAG فارسی</h1>
+                <div class="header-actions">
+                    <span class="model-badge" id="modelBadge">deepseek-r1:8b</span>
+                </div>
+            </header>
+
+            <!-- بخش چت -->
+            <div class="chat-container" id="chatContainer">
+                <!-- صفحه خوش‌آمدگویی -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-logo">🤖</div>
+                    <h2 class="welcome-title">به سیستم RAG فارسی خوش آمدید</h2>
+                    <p class="welcome-subtitle">اسناد خود را آپلود کنید و سوالات خود را بپرسید</p>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-action-card" data-action="upload">
+                            <div class="quick-action-icon">📄</div>
+                            <div class="quick-action-title">آپلود سند</div>
+                            <div class="quick-action-desc">فایل‌های PDF، TXT، DOCX یا MD</div>
+                        </div>
+                        <div class="quick-action-card" data-action="summarize">
+                            <div class="quick-action-icon">📝</div>
+                            <div class="quick-action-title">خلاصه‌سازی</div>
+                            <div class="quick-action-desc">خلاصه اسناد آپلود شده</div>
+                        </div>
+                        <div class="quick-action-card" data-action="analyze">
+                            <div class="quick-action-icon">🔍</div>
+                            <div class="quick-action-title">تحلیل</div>
+                            <div class="quick-action-desc">تحلیل محتوای اسناد</div>
+                        </div>
+                        <div class="quick-action-card" data-action="qa">
+                            <div class="quick-action-icon">❓</div>
+                            <div class="quick-action-title">پرسش و پاسخ</div>
+                            <div class="quick-action-desc">سوالات خود را بپرسید</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- پیام‌های چت -->
+                <div class="messages-container" id="messagesContainer">
+                    <!-- پیام‌ها اینجا اضافه می‌شوند -->
+                </div>
+            </div>
+
+            <!-- ورودی پیام -->
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <div class="attachment-indicator" id="attachmentIndicator" hidden>
+                        <span class="attachment-name" id="attachmentName"></span>
+                        <button class="attachment-remove" id="attachmentRemove">×</button>
+                    </div>
+                    <textarea 
+                        id="messageInput" 
+                        class="message-input" 
+                        placeholder="پیام خود را بنویسید..."
+                        rows="1"
+                    ></textarea>
+                    <button class="send-btn" id="sendBtn" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <p class="input-hint">سیستم RAG از اسناد شما برای پاسخگویی استفاده می‌کند</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- مودال آپلود -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>آپلود سند</h3>
+                <button class="modal-close" id="modalClose">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-zone" id="uploadZone">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p>فایل‌ها را اینجا رها کنید یا کلیک کنید</p>
+                    <span class="upload-formats">PDF, TXT, DOCX, MD</span>
+                </div>
+                <div class="upload-progress" id="uploadProgress" hidden>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">در حال پردازش...</p>
+                </div>
+                <div class="upload-list" id="uploadList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
